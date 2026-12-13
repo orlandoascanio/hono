@@ -25,6 +25,7 @@ describe('LinearRouter', () => {
           'Path segment equal to a pattern token > Named parameter with a trailing wildcard',
           'Wildcard route /v1/*/:id/* with a parameter route',
           'Wildcard route /v1/:first/*/:last/* with a parameter route',
+          'Routes registered with an empty path segment > a parameter after the empty segment',
         ],
       },
     ],

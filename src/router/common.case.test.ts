@@ -1125,6 +1125,36 @@ export const runTest = ({
       })
     })
 
+    describe('Routes registered with an empty path segment', () => {
+      it.each([
+        ['//foo', '//foo', '/foo'],
+        ['/a//b', '/a//b', '/a/b'],
+        ['/s//', '/s//', '/s/'],
+        ['//', '//', '/'],
+      ])('matches %s only with its empty segment', (route, path, pathWithoutEmptySegment) => {
+        router.add('GET', route, 'handler')
+
+        expect(match('GET', path)).toEqual([{ handler: 'handler', params: {} }])
+        expect(match('GET', pathWithoutEmptySegment)).toEqual([])
+      })
+
+      it('a wildcard after the empty segment', () => {
+        router.add('GET', '/w//*', 'handler')
+
+        expect(match('GET', '/w//z').length).toBe(1)
+        expect(match('GET', '/w//').length).toBe(1)
+        expect(match('GET', '/w/z')).toEqual([])
+        expect(match('GET', '/w')).toEqual([])
+      })
+
+      it('a parameter after the empty segment', () => {
+        router.add('GET', '/y//:id', 'handler')
+
+        expect(match('GET', '/y//1')).toEqual([{ handler: 'handler', params: { id: '1' } }])
+        expect(match('GET', '/y/1')).toEqual([])
+      })
+    })
+
     describe('Same path', () => {
       beforeEach(() => {
         router.add('GET', '/hey', 'Middleware A')
